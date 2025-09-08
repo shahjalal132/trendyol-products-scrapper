@@ -1,7 +1,8 @@
-const puppeteer = require("puppeteer");
-const fs = require("fs");
+import fs from "fs";
+import path from "path";
+import puppeteer from "puppeteer";
 
-async function scrapeTrendyol(url, maxProducts = 40) {
+async function scrapeProductsUrls(url, maxProducts = 100) {
   // Launch browser
   const browser = await puppeteer.launch({
     headless: false, // Set to true for headless mode
@@ -113,18 +114,30 @@ async function main() {
     const url =
       process.argv[2] ||
       "https://www.trendyol.com/en/sr?wc=56%2C55%2C1117&wg=1&sst=BEST_SELLER";
+
+    // maxProducts from command line arguments or use default
     const maxProducts = parseInt(process.argv[3]) || 20;
 
-    const products = await scrapeTrendyol(url, maxProducts);
+    // Scrape product URLs
+    const products = await scrapeProductsUrls(url, maxProducts);
 
-    // Save results to JSON file
-    const filename = `data/trendyol-products-urls.json`;
+    // Convert to simple array of URLs
+    const urlsOnly = products.map((p) => p.url);
 
-    fs.writeFileSync(filename, JSON.stringify(products, null, 2));
+    // Prepare to save data
+    const dataDir = path.resolve("./data"); // Project-relative path
+    const filename = path.join(dataDir, "products-urls.json");
+
+    // Create directory if it doesn't exist
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+
+    // Save JSON
+    fs.writeFileSync(filename, JSON.stringify(urlsOnly, null, 2));
     console.log(
-      `Successfully scraped ${products.length} products. Saved to ${filename}`
+      `Successfully scraped ${urlsOnly.length} products. Saved to ${filename}`
     );
-
   } catch (error) {
     console.error("Error during scraping:", error);
   }

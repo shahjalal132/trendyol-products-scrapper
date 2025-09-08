@@ -4,14 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node scraper.js",
-    "scrape": "node scraper.js",
-    "scrape:custom": "node scraper.js \"https://www.trendyol.com/en/sr?wc=56%2C55%2C1117&wg=1&sst=BEST_SELLER\" 50"
+    "scrape:url": "node src/urlScrapper.js",
+    "scrape:details": "node src/productScrapper.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
     "puppeteer": "^24.19.0"
   }
