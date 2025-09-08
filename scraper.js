@@ -69,29 +69,6 @@ async function scrapeTrendyol(url, maxProducts = 40) {
 
             return {
               url: getAttr('a[data-testid="product-url"]', "href"),
-              image: getAttr("img.image", "src"),
-              brand: getText('[data-testid="product-brand"]'),
-              name: getText('[data-testid="product-name-text"]'),
-              salePrice: getText(".p-sale-price"),
-              originalPrice: getText(".p-strikethrough-price"),
-              currency: getText(".p-currency"),
-              rating:
-                card.querySelector(
-                  '[data-testid="rating-score"] .p-rating-full'
-                )?.style.width || null,
-              reviews: getText(".p-total-rating-count"),
-              cartCount: getText(
-                '[data-testid="social-proof-content-basketCount"] span'
-              ),
-              favorites: getText(
-                '[data-testid="social-proof-content-favoriteCount"] span'
-              ),
-              views: getText(
-                '[data-testid="social-proof-content-pageViewCount"] span'
-              ),
-              promotions: Array.from(
-                card.querySelectorAll(".promotions .promotion-name")
-              ).map((s) => s.innerText.trim()),
             };
           } catch (error) {
             console.error("Error extracting product data:", error);
@@ -136,29 +113,18 @@ async function main() {
     const url =
       process.argv[2] ||
       "https://www.trendyol.com/en/sr?wc=56%2C55%2C1117&wg=1&sst=BEST_SELLER";
-    const maxProducts = parseInt(process.argv[3]) || 40;
-
-    console.log(`Starting scrape of ${url} for ${maxProducts} products...`);
+    const maxProducts = parseInt(process.argv[3]) || 20;
 
     const products = await scrapeTrendyol(url, maxProducts);
 
     // Save results to JSON file
-    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const filename = `trendyol-products-${timestamp}.json`;
+    const filename = `data/trendyol-products-urls.json`;
 
     fs.writeFileSync(filename, JSON.stringify(products, null, 2));
     console.log(
       `Successfully scraped ${products.length} products. Saved to ${filename}`
     );
 
-    // Also display some products in console
-    console.log("\nSample of scraped products:");
-    products.slice(0, 5).forEach((product, index) => {
-      console.log(`\n${index + 1}. ${product.brand} - ${product.name}`);
-      console.log(
-        `   Price: ${product.salePrice} ${product.currency}, Rating: ${product.rating}, Favorites: ${product.favorites}`
-      );
-    });
   } catch (error) {
     console.error("Error during scraping:", error);
   }
