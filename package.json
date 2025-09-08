@@ -4,8 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "scrape:url": "node src/urlScrapper.js",
-    "scrape:details": "node src/productScrapper.js"
+    "scrape:urls": "node src/urlScrapper.js",
+    "scrape:details": "node src/detailsScrapper.js"
   },
   "keywords": [],
   "author": "",
